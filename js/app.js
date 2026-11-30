@@ -45,6 +45,13 @@
     if (restoreFocus && focusBeforeOverlay && focusBeforeOverlay.isConnected) focusBeforeOverlay.focus();
   }
 
+  // Screens that need filling in each time they are shown.
+  const SCREEN_SETUP = {
+    levels: () => showLevelPage(pageOf(progress.nextLevel() || LAST_LEVEL)),
+    stats: () => showStats(),
+    complete: () => showComplete(),
+  };
+
   function showScreen(name) {
     const target = $(`screen-${name}`);
     if (!target) return;
@@ -52,6 +59,89 @@
     for (const screen of document.querySelectorAll('.screen')) screen.hidden = screen !== target;
     currentScreen = name;
     if (name !== 'game') game = null; // leaving a level abandons it
+    if (SCREEN_SETUP[name]) SCREEN_SETUP[name]();
+    // Give keyboard users somewhere to start.
+    const first = name !== 'game' && (target.querySelector('.primary') || target.querySelector('button:not(:disabled)'));
+    if (first) first.focus();
+  }
+
+  // ---------- Level select ----------
+
+  const PER_PAGE = 15;
+  const PAGE_COUNT = Math.ceil(LAST_LEVEL / PER_PAGE);
+  let levelPage = 0;
+
+  const pageOf = (n) => Math.floor((n - 1) / PER_PAGE);
+
+  function span(className, text) {
+    const element = document.createElement('span');
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  function levelTile(n) {
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'level-tile';
+    const unlocked = progress.isUnlocked(n);
+    const stars = progress.starsOn(n);
+    tile.disabled = !unlocked;
+    tile.dataset.action = 'open-level';
+    tile.dataset.level = n;
+    tile.setAttribute('aria-label', unlocked ? `Level ${n}, ${stars} of 3 stars` : `Level ${n}, locked`);
+    tile.append(span('level-number', n), unlocked ? span('stars', starText(stars)) : span('lock', 'Locked'));
+    return tile;
+  }
+
+  function showLevelPage(page) {
+    levelPage = Math.max(0, Math.min(PAGE_COUNT - 1, page));
+    const first = levelPage * PER_PAGE + 1;
+    const tiles = [];
+    for (let n = first; n < first + PER_PAGE && n <= LAST_LEVEL; n++) tiles.push(levelTile(n));
+    $('level-grid').replaceChildren(...tiles);
+    $('page-label').textContent = `Page ${levelPage + 1} of ${PAGE_COUNT}`;
+    $('page-back').disabled = levelPage === 0;
+    $('page-forward').disabled = levelPage === PAGE_COUNT - 1;
+  }
+
+  // ---------- Stats and completion ----------
+
+  function showStats() {
+    const { completed, stars } = progress.summary();
+    $('stat-completed').textContent = `Levels completed: ${completed} / ${LAST_LEVEL}`;
+    $('stat-stars').textContent = `Stars: ${stars} / ${LAST_LEVEL * 3}`;
+    $('stat-presses').textContent = `Button presses: ${progress.data.presses}`;
+    $('stat-flips').textContent = `Switch flips: ${progress.data.flips}`;
+    $('unlock-all').checked = progress.data.unlockAll;
+  }
+
+  function showComplete() {
+    const { completed, stars } = progress.summary();
+    $('complete-text').textContent = completed === LAST_LEVEL
+      ? `You completed all ${LAST_LEVEL} levels.`
+      : `You finished level ${LAST_LEVEL}. Levels completed so far: ${completed} of ${LAST_LEVEL}.`;
+    $('complete-stars').textContent = `Stars: ${stars} / ${LAST_LEVEL * 3}`;
+  }
+
+  // The two "reset" buttons ask first. This holds what to do if the answer is yes.
+  let confirmedAction = null;
+
+  function askFirst(title, text, action) {
+    confirmedAction = action;
+    $('confirm-title').textContent = title;
+    $('confirm-text').textContent = text;
+    showOverlay('overlay-confirm');
+  }
+
+  function finishConfirm(yes) {
+    const action = confirmedAction;
+    confirmedAction = null;
+    hideOverlays();
+    if (!yes || !action) return;
+    action();
+    showStats();
+    checkSaving();
   }
 
   // ---------- Playing a level ----------
@@ -135,8 +225,30 @@
     restart,
     replay: restart,
     next: nextLevel,
+    play() {
+      const n = progress.nextLevel();
+      if (n) openLevel(n);
+      else showScreen('levels');
+    },
     levels: () => showScreen('levels'),
+    stats: () => showScreen('stats'),
+    help: () => showScreen('help'),
+    credits: () => showScreen('credits'),
     'main-menu': () => showScreen('menu'),
+    'open-level': (element) => {
+      const n = Number(element.dataset.level);
+      if (progress.isUnlocked(n)) openLevel(n);
+    },
+    'page-back': () => showLevelPage(levelPage - 1),
+    'page-forward': () => showLevelPage(levelPage + 1),
+    'ask-reset-progress': () => askFirst('Reset progress?',
+      'This clears your stars and which tutorials you have seen. It cannot be undone.',
+      () => progress.resetProgress()),
+    'ask-reset-stats': () => askFirst('Reset stats?',
+      'This sets the button press and switch flip counts to zero. It cannot be undone.',
+      () => progress.resetStats()),
+    'do-confirm': () => finishConfirm(true),
+    'cancel-confirm': () => finishConfirm(false),
   };
 
   // Any element with data-action="name" runs ACTIONS.name when clicked.
@@ -162,9 +274,20 @@
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || currentScreen !== 'game') return;
-    if (!isPaused()) showOverlay('overlay-pause');
-    else if (openOverlay().id === 'overlay-pause') hideOverlays();
+    if (event.key !== 'Escape') return;
+    const overlay = openOverlay();
+    if (!overlay) {
+      if (currentScreen === 'game') showOverlay('overlay-pause');
+    } else if (overlay.id === 'overlay-pause') {
+      hideOverlays();
+    } else if (overlay.id === 'overlay-confirm') {
+      finishConfirm(false);
+    }
+  });
+
+  $('unlock-all').addEventListener('change', (event) => {
+    progress.setUnlockAll(event.target.checked);
+    checkSaving();
   });
 
   $('btn-menu').addEventListener('click', () => showOverlay('overlay-pause'));
@@ -193,6 +316,6 @@
 
   showSoundSetting();
   checkSaving();
-  openLevel(1);
+  showScreen('menu');
   root.requestAnimationFrame(frame);
 })(globalThis);

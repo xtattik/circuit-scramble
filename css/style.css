@@ -76,6 +76,37 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .game-heading p { margin: 0; font-size: 0.85rem; color: var(--muted); }
 #board { flex: 1; min-height: 0; padding: 0 0.25rem 0.25rem; }
 
+/* ---------- Menu pages ---------- */
+.page { overflow-y: auto; padding: 1rem; }
+.page-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(100%, 22rem);
+  min-height: 100%;
+  margin: 0 auto;
+  justify-content: center;
+  text-align: center;
+}
+.page-inner.wide { width: min(100%, 36rem); }
+.page h1 { margin: 0 0 0.25rem; }
+.page p { margin: 0; line-height: 1.5; }
+.page h1.logo { font-size: clamp(2rem, 10vw, 2.8rem); color: var(--accent); }
+.page p.tagline { margin-bottom: 1rem; color: var(--muted); }
+
+#level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+@media (min-width: 560px) { #level-grid { grid-template-columns: repeat(5, 1fr); } }
+.level-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 62px; padding: 0.35rem; }
+.level-number { font-size: 1.3rem; }
+.level-tile .stars { font-size: 0.95rem; letter-spacing: 0.05em; }
+.level-tile .lock { font-size: 0.75rem; color: var(--muted); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+
+.stats-list { list-style: none; margin: 0; padding: 0; line-height: 1.8; }
+.toggle { display: flex; gap: 0.75rem; align-items: center; min-height: 44px; padding: 0.5rem; border: 1px solid var(--panel-edge); border-radius: 8px; text-align: left; cursor: pointer; }
+.toggle input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--accent); }
+.toggle small { display: block; color: var(--muted); }
+
 /* ---------- Overlays ---------- */
 .overlay {
   position: fixed;

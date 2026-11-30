@@ -15,6 +15,75 @@
 </div>
 
 <main>
+  <section id="screen-menu" class="screen page" hidden>
+    <div class="page-inner">
+      <h1 class="logo">Circuit Scramble</h1>
+      <p class="tagline">Logic gate puzzles</p>
+      <button type="button" class="primary" data-action="play">Play</button>
+      <button type="button" data-action="levels">Level select</button>
+      <button type="button" data-action="stats">Stats</button>
+      <button type="button" data-action="help">Help</button>
+      <button type="button" data-action="credits">Credits</button>
+    </div>
+  </section>
+
+  <section id="screen-levels" class="screen page" hidden>
+    <div class="page-inner wide">
+      <h1>Level select</h1>
+      <div id="level-grid"></div>
+      <div class="pager">
+        <button type="button" id="page-back" data-action="page-back">Previous</button>
+        <p id="page-label" aria-live="polite">Page 1 of 9</p>
+        <button type="button" id="page-forward" data-action="page-forward">Next</button>
+      </div>
+      <button type="button" data-action="main-menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="screen-stats" class="screen page" hidden>
+    <div class="page-inner">
+      <h1>Stats</h1>
+      <ul class="stats-list">
+        <li id="stat-completed">Levels completed: 0 / 135</li>
+        <li id="stat-stars">Stars: 0 / 405</li>
+        <li id="stat-presses">Button presses: 0</li>
+        <li id="stat-flips">Switch flips: 0</li>
+      </ul>
+      <label class="toggle">
+        <input type="checkbox" id="unlock-all">
+        <span>Unlock all levels <small>For demonstrating any level. Adds no stars by itself.</small></span>
+      </label>
+      <button type="button" data-action="ask-reset-progress">Reset progress</button>
+      <button type="button" data-action="ask-reset-stats">Reset stats</button>
+      <button type="button" class="primary" data-action="main-menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="screen-help" class="screen page" hidden>
+    <div class="page-inner">
+      <h1>Help</h1>
+      <div id="help-list"></div>
+      <button type="button" class="primary" data-action="main-menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="screen-credits" class="screen page" hidden>
+    <div class="page-inner">
+      <h1>Credits</h1>
+      <p>Original game by Suborbital Games Inc. Design: Rob van Staalduinen. Original music: Irvin Montes (not included). This is an unofficial, non-commercial rebuild.</p>
+      <button type="button" class="primary" data-action="main-menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="screen-complete" class="screen page" hidden>
+    <div class="page-inner">
+      <h1>Congratulations!</h1>
+      <p id="complete-text">You finished the last level.</p>
+      <p id="complete-stars" class="stars">Stars: 0 / 405</p>
+      <button type="button" class="primary" data-action="main-menu">Main menu</button>
+    </div>
+  </section>
+
   <!-- Playing a level -->
   <section id="screen-game" class="screen" hidden>
     <header class="game-bar">
@@ -49,6 +118,17 @@
     <div class="row">
       <button type="button" data-action="replay">Replay</button>
       <button type="button" class="primary" data-action="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="overlay-confirm" class="overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button type="button" class="primary" data-action="cancel-confirm">Cancel</button>
+      <button type="button" id="confirm-yes" data-action="do-confirm">Reset</button>
     </div>
   </div>
 </div>
