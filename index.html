@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Scramble</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript><p class="no-script">This game needs JavaScript.</p></noscript>
+
+<div id="notice" role="status" hidden>
+  <span>Progress can't be saved in this browser.</span>
+  <button id="notice-close" type="button">Dismiss</button>
+</div>
+
+<main>
+  <!-- Playing a level -->
+  <section id="screen-game" class="screen" hidden>
+    <header class="game-bar">
+      <button id="btn-menu" type="button">Menu</button>
+      <div class="game-heading">
+        <h1 id="game-title">LEVEL 1</h1>
+        <p id="game-moves" aria-live="polite">MOVES: 0</p>
+      </div>
+      <button id="btn-restart" type="button">Restart</button>
+      <button id="btn-sound" type="button">Sound on</button>
+    </header>
+    <div id="board"></div>
+  </section>
+</main>
+
+<!-- Boxes that appear on top of the game. The game pauses while one is open. -->
+<div id="overlay-pause" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <h2 id="pause-title">Paused</h2>
+    <button type="button" class="primary" data-action="resume">Resume</button>
+    <button type="button" data-action="restart">Restart</button>
+    <button type="button" data-action="levels">Level select</button>
+    <button type="button" data-action="main-menu">Main menu</button>
+  </div>
+</div>
+
+<div id="overlay-win" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <h2 id="win-title">Level 1 complete</h2>
+    <p id="win-stars" class="stars big" role="img"></p>
+    <p id="win-moves">Moves: 0</p>
+    <div class="row">
+      <button type="button" data-action="replay">Replay</button>
+      <button type="button" class="primary" data-action="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/levels.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/render.js"></script>
+<script src="js/tutorials.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
