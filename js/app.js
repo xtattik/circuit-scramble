@@ -1,7 +1,7 @@
 // Screens and input. The rules live in engine.js, saving in progress.js and
 // drawing in render.js; this file connects them to the page.
 (function (root) {
-  const { levels, engine, render, sound } = root.CS;
+  const { levels, engine, render, tutorials, sound } = root.CS;
   const LAST_LEVEL = levels.length;
 
   // Just looking at localStorage can throw if the browser blocks it.
@@ -36,7 +36,9 @@
     overlay.hidden = false;
     document.querySelector('main').inert = true; // keeps Tab inside the overlay
     const first = overlay.querySelector('.primary') || overlay.querySelector('button');
-    if (first) first.focus();
+    // Don't scroll down to the button: tall boxes should start at the top.
+    if (first) first.focus({ preventScroll: true });
+    overlay.scrollTop = 0;
   }
 
   function hideOverlays(restoreFocus = true) {
@@ -154,6 +156,52 @@
     $('board').innerHTML = render.levelToSvg(level);
     drawing = $('board').querySelector('svg');
     redraw();
+    // First visit: explain the game, then anything new on this level.
+    const due = [tutorials.list.find((t) => t.id === 'intro'), tutorials.forLevel(n)];
+    showTutorials(due.filter((t) => t && !progress.seenTutorial(t.id)));
+  }
+
+  // ---------- Tutorials ----------
+
+  let tutorialQueue = []; // the first one is the one on screen
+
+  function showTutorials(queue) {
+    tutorialQueue = queue;
+    const tutorial = queue[0];
+    if (!tutorial) return;
+    const paragraphs = tutorial.text.map((text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      return p;
+    });
+    const demo = tutorials.buildDemo(tutorial.demo);
+    $('tutorial-title').textContent = tutorial.title;
+    $('tutorial-body').replaceChildren(...paragraphs, ...(demo ? [demo] : []));
+    showOverlay('overlay-tutorial');
+  }
+
+  function closeTutorial() {
+    const [seen, ...rest] = tutorialQueue;
+    if (!seen) return;
+    progress.markTutorial(seen.id);
+    checkSaving();
+    if (rest.length) showTutorials(rest);
+    else {
+      tutorialQueue = [];
+      hideOverlays();
+    }
+  }
+
+  function buildHelpList() {
+    const buttons = tutorials.list.map((tutorial) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.action = 'show-tutorial';
+      button.dataset.id = tutorial.id;
+      button.textContent = tutorial.title;
+      return button;
+    });
+    $('help-list').replaceChildren(...buttons);
   }
 
   function redraw() {
@@ -247,6 +295,8 @@
     'ask-reset-stats': () => askFirst('Reset stats?',
       'This sets the button press and switch flip counts to zero. It cannot be undone.',
       () => progress.resetStats()),
+    'show-tutorial': (element) => showTutorials(tutorials.list.filter((t) => t.id === element.dataset.id)),
+    'close-tutorial': closeTutorial,
     'do-confirm': () => finishConfirm(true),
     'cancel-confirm': () => finishConfirm(false),
   };
@@ -282,6 +332,8 @@
       hideOverlays();
     } else if (overlay.id === 'overlay-confirm') {
       finishConfirm(false);
+    } else if (overlay.id === 'overlay-tutorial') {
+      closeTutorial();
     }
   });
 
@@ -314,6 +366,7 @@
 
   root.CS.app = { showScreen, openLevel, isPaused };
 
+  buildHelpList();
   showSoundSetting();
   checkSaving();
   showScreen('menu');

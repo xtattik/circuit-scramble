@@ -132,6 +132,18 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .dialog h2, .dialog p { margin: 0; }
 .row { display: flex; gap: 0.6rem; }
 .row > * { flex: 1; }
+#help-list { display: grid; gap: 0.5rem; }
+
+/* Tutorials and their demos */
+#tutorial-body { display: flex; flex-direction: column; gap: 0.6rem; line-height: 1.45; text-align: left; }
+.demo { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem; border: 1px solid var(--panel-edge); border-radius: 8px; }
+.demo-toggle[aria-pressed="true"] { border-color: var(--accent); border-width: 3px; }
+.demo-output { padding: 0.35rem; border: 2px dashed var(--wire-off); border-radius: 8px; text-align: center; font-weight: 700; }
+.demo-output.on { border: 3px solid var(--accent); background: var(--accent); color: var(--accent-text); }
+.truth-table { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.truth-table th, .truth-table td { padding: 0.15rem 0.3rem; border: 1px solid var(--panel-edge); }
+.truth-table tr.current td { background: var(--accent); color: var(--accent-text); font-weight: 800; }
+
 .stars { color: var(--accent); letter-spacing: 0.1em; }
 .stars.big { font-size: 2.6rem; }
 
