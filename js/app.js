@@ -82,6 +82,17 @@
     return element;
   }
 
+  // Three stars in two pieces, earned and not yet earned, so the style sheet can
+  // grey out the second. Used on level tiles and the win panel.
+  const starPieces = (stars) =>
+    [span('star-earned', '★'.repeat(stars)), span('star-empty', '☆'.repeat(3 - stars))];
+
+  function tileStars(stars) {
+    const element = span('stars', '');
+    element.append(...starPieces(stars));
+    return element;
+  }
+
   function levelTile(n) {
     const tile = document.createElement('button');
     tile.type = 'button';
@@ -92,7 +103,7 @@
     tile.dataset.action = 'open-level';
     tile.dataset.level = n;
     tile.setAttribute('aria-label', unlocked ? `Level ${n}, ${stars} of 3 stars` : `Level ${n}, locked`);
-    tile.append(span('level-number', n), unlocked ? span('stars', starText(stars)) : span('lock', 'Locked'));
+    tile.append(span('level-number', n), unlocked ? tileStars(stars) : span('lock', 'Locked'));
     return tile;
   }
 
@@ -236,14 +247,12 @@
     progress.recordWin(game.level.n, stars);
     sound.play('win');
     $('win-title').textContent = `Level ${game.level.n} complete`;
-    $('win-stars').textContent = starText(stars);
+    $('win-stars').replaceChildren(...starPieces(stars));
     $('win-stars').setAttribute('aria-label', `${stars} of 3 stars`);
     $('win-moves').textContent = `Moves: ${game.moves}`;
     showOverlay('overlay-win');
     checkSaving();
   }
-
-  const starText = (stars) => '★'.repeat(stars) + '☆'.repeat(3 - stars);
 
   function nextLevel() {
     if (!game) return;

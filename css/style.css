@@ -12,6 +12,7 @@
   --edge: #9cc4b8;
   --accent: #ffc933;
   --accent-text: #1c1503;
+  --star-empty: #737a7d;
 }
 
 /* ---------- Page ---------- */
@@ -146,6 +147,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 
 .stars { color: var(--accent); letter-spacing: 0.1em; }
 .stars.big { font-size: 2.6rem; }
+.star-empty { color: var(--star-empty); }
 
 /* ---------- Circuit drawing ---------- */
 .circuit { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
