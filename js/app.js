@@ -223,7 +223,8 @@
   }
 
   function restart() {
-    hideOverlays();
+    // Only when a box is open: hiding one also moves the keyboard focus back.
+    if (openOverlay()) hideOverlays();
     if (!game) return;
     game.restart();
     redraw();
@@ -319,9 +320,19 @@
     const part = pressablePart(event.target);
     if (!part) return;
     event.preventDefault();
-    // Holding a key down sends repeats. One push is one move.
-    if (!event.repeat) press(Number(part.dataset.part));
+    press(Number(part.dataset.part));
   });
+
+  // Holding a key down sends "repeat" key presses. Ignore them everywhere (this
+  // runs before any other key handling). Otherwise a key held a moment too long
+  // makes extra moves, or presses whatever gets focus next, such as "Got it" on
+  // a tutorial nobody has read yet.
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat && ['Enter', ' ', 'Escape'].includes(event.key)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;

@@ -62,6 +62,26 @@
       }
     }
 
+    // The game may be open in another tab that has saved since we last looked.
+    // Start from what is stored now, so we never write an old copy over it.
+    // (If saving has failed, what is stored is out of date, so keep our own.)
+    function refresh() {
+      if (!storage || saveFailed) return;
+      try {
+        const saved = JSON.parse(storage.getItem(KEY));
+        if (isObject(saved)) data = cleanData(saved);
+      } catch {
+        // Unreadable: keep what we have.
+      }
+    }
+
+    // Every change goes through here.
+    function change(update) {
+      refresh();
+      update();
+      save();
+    }
+
     const starsOn = (n) => data.scores[n] || 0;
 
     return {
@@ -86,16 +106,15 @@
 
       recordWin(n, stars) {
         if (!isLevel(n) || !isStars(stars)) return;
-        if (stars > starsOn(n)) data.scores[n] = stars;
-        save();
+        change(() => { if (stars > starsOn(n)) data.scores[n] = stars; });
       },
-      countPress() { data.presses++; save(); },
-      countFlip() { data.flips++; save(); },
-      markTutorial(id) { data.tutorials[id] = true; save(); },
-      setUnlockAll(value) { data.unlockAll = value === true; save(); },
-      setMuted(value) { data.muted = value === true; save(); },
-      resetProgress() { data.scores = {}; data.tutorials = {}; save(); },
-      resetStats() { data.presses = 0; data.flips = 0; save(); },
+      countPress: () => change(() => { data.presses++; }),
+      countFlip: () => change(() => { data.flips++; }),
+      markTutorial: (id) => change(() => { data.tutorials[id] = true; }),
+      setUnlockAll: (value) => change(() => { data.unlockAll = value === true; }),
+      setMuted: (value) => change(() => { data.muted = value === true; }),
+      resetProgress: () => change(() => { data.scores = {}; data.tutorials = {}; }),
+      resetStats: () => change(() => { data.presses = 0; data.flips = 0; }),
     };
   }
 

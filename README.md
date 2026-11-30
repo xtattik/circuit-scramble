@@ -9,7 +9,7 @@ A logic gate puzzle game: switch the inputs and flip the switches until power re
 1. If you were given a zip file, unzip it first.
 2. Double-click `index.html`.
 
-There is nothing to install, and no internet connection is needed. Mouse, touch and keyboard all work (Tab to move, Enter or Space to press, Escape for the menu).
+There is nothing to install, and no internet connection is needed. Use a mouse or the keyboard (Tab to move, Enter or Space to press, Escape for the menu). It is also built for touch screens, but hasn't been tried on one yet.
 
 - Every input press or switch flip is one **move**. Fewer moves earn more stars (up to 3).
 - You win when every wire into END stays on for one second.
@@ -24,7 +24,7 @@ Progress is kept by your web browser (in its "local storage"), not in this folde
 - Clearing the browser's site data erases it. A private or incognito window won't keep it.
 - Copying the folder or zip to someone else does **not** copy your progress.
 
-What has been tested, using Microsoft Edge 158 opening the files from disk: progress was still there after closing and reopening the browser, and also when the game was opened from a copy of the folder in a different place. Other browsers have **not** been tested for this. Some may treat a moved or newly unzipped folder as a new game.
+What has been tested, by a script driving a hidden Microsoft Edge 158 window that opened the files from disk: progress was still there after closing and reopening the browser, and also when the game was opened from a copy of the folder in a different place. Double-clicking `index.html` by hand, and other browsers, have **not** been tested. Some browsers may treat a moved or newly unzipped folder as a new game.
 
 If the game says progress can't be saved, it still plays; it just won't remember.
 

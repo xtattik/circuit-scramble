@@ -96,6 +96,46 @@ test('progress is still there next time', () => {
   assert.equal(second.data.flips, 1);
 });
 
+test('an old tab does not wipe progress made in another tab', () => {
+  const storage = fakeStorage();
+  const oldTab = createProgress(storage);
+  const newTab = createProgress(storage);
+  newTab.recordWin(1, 3);
+  newTab.markTutorial('intro');
+  newTab.countPress();
+  oldTab.setMuted(true);
+  oldTab.countPress();
+  oldTab.recordWin(1, 1);
+  const saved = createProgress(storage).data;
+  assert.deepEqual(saved.scores, { 1: 3 });
+  assert.deepEqual(saved.tutorials, { intro: true });
+  assert.equal(saved.presses, 2);
+  assert.equal(saved.muted, true);
+});
+
+test('a reset in one tab is not undone by another', () => {
+  const storage = fakeStorage();
+  const first = createProgress(storage);
+  first.recordWin(1, 3);
+  const second = createProgress(storage);
+  first.resetProgress();
+  second.countFlip();
+  assert.deepEqual(createProgress(storage).data.scores, {});
+});
+
+test('once saving fails, older saved data does not replace newer progress', () => {
+  const stored = JSON.stringify({ v: 1, scores: { 1: 1 } });
+  const progress = createProgress({
+    getItem: () => stored,
+    setItem() { throw new Error('full'); },
+  });
+  progress.recordWin(2, 3);
+  progress.countPress();
+  progress.countPress();
+  assert.equal(progress.starsOn(2), 3);
+  assert.equal(progress.data.presses, 2);
+});
+
 test('unreadable saved data starts a fresh game', () => {
   for (const saved of ['{oops', 'null', '[]', '7', '"text"']) {
     const progress = createProgress(fakeStorage(saved));
