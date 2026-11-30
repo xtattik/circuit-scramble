@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All levels (developer page)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { margin: 0; padding: 12px; background: var(--board); color: var(--text); font-family: system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--board); padding: 4px 0 8px; }
+  #grid { display: grid; grid-template-columns: repeat(var(--columns, 5), 1fr); gap: 8px; }
+  figure { margin: 0; border: 1px solid var(--panel-edge); border-radius: 6px; padding: 4px; }
+  figure .circuit { height: var(--height, 300px); }
+  figcaption { text-align: center; font-size: 14px; }
+</style>
+</head>
+<body>
+<!-- Draws every level, to check the graphics by eye.
+     Options in the address: ?from=1&to=135&columns=5&height=300&solved=1 -->
+<header>
+  <button id="toggle" type="button">Show solutions</button>
+</header>
+<div id="grid"></div>
+<script src="../js/levels.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/render.js"></script>
+<script>
+  const query = new URLSearchParams(location.search);
+  const number = (name, fallback) => Number(query.get(name)) || fallback;
+  const grid = document.getElementById('grid');
+  grid.style.setProperty('--columns', number('columns', 5));
+  grid.style.setProperty('--height', number('height', 300) + 'px');
+  const wanted = query.get('list')
+    ? query.get('list').split(',').map(Number)
+    : CS.levels.map((l) => l.n).filter((n) => n >= number('from', 1) && n <= number('to', 135));
+
+  const drawings = wanted.map((n) => {
+    const level = CS.levels[n - 1];
+    const figure = document.createElement('figure');
+    figure.innerHTML = CS.render.levelToSvg(level) + `<figcaption>Level ${n}</figcaption>`;
+    grid.append(figure);
+    return { level, svg: figure.querySelector('svg') };
+  });
+
+  let solved = query.get('solved') === '1';
+  function show() {
+    for (const { level, svg } of drawings) {
+      const controls = solved ? CS.engine.solve(level).example : CS.engine.initialControls(level);
+      CS.render.applyState(svg, level, controls, CS.engine.evaluate(level, controls), 'playing');
+    }
+    document.getElementById('toggle').textContent = solved ? 'Show starting state' : 'Show solutions';
+  }
+  document.getElementById('toggle').addEventListener('click', () => { solved = !solved; show(); });
+  show();
+</script>
+</body>
+</html>

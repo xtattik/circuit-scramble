@@ -1,0 +1,74 @@
+/* ---------- Colours ---------- */
+:root {
+  --board: #0a1513;
+  --panel: #12231f;
+  --panel-edge: #2c4a43;
+  --text: #e6f3ee;
+  --muted: #93b3a9;
+  --wire-off: #47685f;
+  --wire-on: #ffc933;
+  --wire-flow: #fffbe8;
+  --body: #17302b;
+  --edge: #9cc4b8;
+  --accent: #ffc933;
+  --accent-text: #1c1503;
+}
+
+/* ---------- Circuit drawing ---------- */
+.circuit { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.circuit text {
+  fill: var(--text);
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* Wires. Off = thin and solid. On = thick, bright and with moving dashes,
+   so you can tell them apart without relying on colour. */
+.wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wire-base { stroke: var(--wire-off); stroke-width: 0.065; }
+.wire-flow { display: none; stroke: var(--wire-flow); stroke-width: 0.045; stroke-dasharray: 0.09 0.17; }
+.wire.on .wire-base { stroke: var(--wire-on); stroke-width: 0.12; }
+.wire.on .wire-flow { display: inline; animation: flow 0.7s linear infinite; }
+@keyframes flow { from { stroke-dashoffset: 0.26; } to { stroke-dashoffset: 0; } }
+
+/* Parts */
+.part .body { fill: var(--body); stroke: var(--edge); stroke-width: 0.04; stroke-linejoin: round; }
+.part.on .body { stroke: var(--wire-on); stroke-width: 0.065; }
+.part .symbol { fill: var(--panel-edge); stroke: var(--text); stroke-width: 0.035; stroke-linejoin: round; }
+.part .symbol-line { fill: none; stroke: var(--text); stroke-width: 0.035; stroke-linecap: round; }
+.circuit .label { font-size: 0.18px; letter-spacing: 0.01px; }
+.circuit .label-small { font-size: 0.11px; }
+
+.part .arm, .part .selector { stroke: var(--text); stroke-width: 0.075; stroke-linecap: round; }
+.part.on .arm { stroke: var(--wire-on); }
+.part .terminal, .part .pivot { fill: var(--board); stroke: var(--edge); stroke-width: 0.03; }
+
+.part-input .body { stroke-width: 0.06; }
+.circuit .part-input .digit { font-size: 0.34px; }
+.part-input.on .body { fill: var(--wire-on); stroke: var(--wire-flow); stroke-width: 0.06; }
+.circuit .part-input.on .digit { fill: var(--accent-text); }
+.part .hit { fill: transparent; }
+
+.part[role="button"] { cursor: pointer; outline: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.part[role="button"]:hover .body { filter: brightness(1.2); }
+.part[role="button"]:focus-visible .body { stroke: #6ee7ff; stroke-width: 0.1; }
+
+/* Goal */
+.goal-box { fill: var(--body); stroke: var(--edge); stroke-width: 0.05; }
+.goal-bar { fill: var(--wire-off); }
+.circuit .goal-text { font-size: 0.42px; letter-spacing: 0.06px; fill: var(--muted); }
+.goal.on .goal-box { stroke: var(--wire-on); stroke-width: 0.09; }
+.goal.on .goal-bar { fill: var(--wire-on); }
+.circuit .goal.on .goal-text { fill: var(--text); }
+/* While the win is being confirmed the sign brightens over one second. */
+.goal .goal-box { transition: fill 0.15s; }
+.goal.confirming .goal-box { fill: var(--wire-on); transition: fill 1s linear; }
+.goal.won .goal-box { fill: var(--wire-on); }
+.circuit .goal.won .goal-text, .circuit .goal.confirming .goal-text { fill: var(--accent-text); transition: fill 1s ease-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wire.on .wire-flow { animation: none; }
+}
