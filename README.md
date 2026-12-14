@@ -2,7 +2,7 @@
 
 A logic gate puzzle game: switch the inputs and flip the switches until power reaches **END**. All 135 classic levels.
 
-> **Please don't publish this.** The levels belong to the original developer. This is a non-commercial copy for personal and small-class use: share the folder or a zip directly, and don't put it on a public website or in a public code repository.
+> **About this version.** This is an unofficial, non-commercial rebuild of *Circuit Scramble* by Suborbital Games Inc., made for classroom use. The levels belong to the original developer and are credited in the game and below. I tried to contact the developer for permission but couldn't reach them, and the original hasn't been updated in years. If you are the developer or represent them and would like this taken down, please open an issue on this repository and I will remove it.
 
 ## Playing
 
