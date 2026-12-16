@@ -1,0 +1,10 @@
+// Cloudflare Workers config: serves this folder as a static site (no build step).
+// The name must match the Worker's name in the Cloudflare dashboard.
+// Files listed in .assetsignore are not published.
+{
+  "name": "circuit-scramble",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}

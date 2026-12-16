@@ -1,0 +1,23 @@
+# Files Cloudflare should NOT publish (same format as .gitignore)
+.git
+.github
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler
+wrangler.jsonc
+node_modules
+.env*
+.dev.vars*
+__pycache__
+*.pyc
+.DS_Store
+Thumbs.db
+.claude
+.superpowers
+# Development files not needed by players
+docs/
+tools/
+tests/
+package.json
+package-lock.json
